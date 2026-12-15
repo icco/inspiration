@@ -41,6 +41,9 @@ const serverName = "inspiration"
 // PerPage caps how many entries each /data page returns.
 const PerPage = 100
 
+// csp allows the CDN scripts and stylesheet, and images from any https host because the board pulls from many sites.
+const csp = "default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' https:; connect-src 'self' https://reportd.natwelch.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; report-to default"
+
 func main() {
 	log := logging.Must(logging.NewLogger(serverName))
 	defer func() {
@@ -137,13 +140,14 @@ func router(log *zap.SugaredLogger, metrics http.Handler) http.Handler {
 	})
 
 	secureMiddleware := secure.New(secure.Options{
-		SSLRedirect:        false,
-		SSLProxyHeaders:    map[string]string{"X-Forwarded-Proto": "https"},
-		FrameDeny:          true,
-		ContentTypeNosniff: true,
-		BrowserXssFilter:   true,
-		ReferrerPolicy:     "no-referrer",
-		FeaturePolicy:      "geolocation 'none'; midi 'none'; sync-xhr 'none'; microphone 'none'; camera 'none'; magnetometer 'none'; gyroscope 'none'; fullscreen 'none'; payment 'none'; usb 'none'",
+		SSLRedirect:           false,
+		SSLProxyHeaders:       map[string]string{"X-Forwarded-Proto": "https"},
+		FrameDeny:             true,
+		ContentTypeNosniff:    true,
+		BrowserXssFilter:      true,
+		ReferrerPolicy:        "no-referrer",
+		FeaturePolicy:         "geolocation 'none'; midi 'none'; sync-xhr 'none'; microphone 'none'; camera 'none'; magnetometer 'none'; gyroscope 'none'; fullscreen 'none'; payment 'none'; usb 'none'",
+		ContentSecurityPolicy: csp,
 	})
 	r.Use(secureMiddleware.Handler)
 
